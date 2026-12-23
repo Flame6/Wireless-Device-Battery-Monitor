@@ -309,6 +309,8 @@ void PollGameBuds(PollContext& ctx, USHORT donglePid, USHORT casePid, const wcha
                 seatedLevel = pct;
                 seatedCharging = charging;
             }
+        } else {
+            s.batteries.push_back({ sides[side], -1, false, false });  // out of reach: the taskbar draws "?"
         }
     }
     if (haveCase && levels[3] <= 100) {
@@ -320,10 +322,13 @@ void PollGameBuds(PollContext& ctx, USHORT donglePid, USHORT casePid, const wcha
     // The case never stands in for a bud.
     s.percent = outLevel >= 0 ? outLevel : seatedLevel;
     s.charging = outLevel < 0 && seatedCharging;
-    s.connected = !s.batteries.empty();
+    // Both buds stay listed while anything is readable: the taskbar needs the pair to split into Left, Right, Case.
+    s.connected = false;
+    for (const auto& b : s.batteries) s.connected = s.connected || b.percent >= 0;
+    if (!s.connected) s.batteries.clear();
     for (const auto& b : s.batteries) {
         const std::wstring label = b.name == L"Left" ? L"L " : b.name == L"Right" ? L"R " : L"case ";
-        s.detail += (s.detail.empty() ? L"" : L", ") + label + std::to_wstring(b.percent) + L"%" + (b.charging ? L" \x26A1" : L"");
+        s.detail += (s.detail.empty() ? L"" : L", ") + label + (b.percent >= 0 ? std::to_wstring(b.percent) + L"%" : L"?") + (b.charging ? L" \x26A1" : L"");
     }
     ctx.Add(s, 0x1038, haveDongle ? donglePid : casePid);
     if (haveCase) ctx.Claim(0x1038, casePid);

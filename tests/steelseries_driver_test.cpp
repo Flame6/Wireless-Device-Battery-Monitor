@@ -128,6 +128,10 @@ void TestGameBuds() {
     gameBudsReplies = { { { 0x2317, 0xB0 }, { 0xB0, 1, 1, 0x03, 0x03, 70, 55 } } };
     s = poll(true, false).out.at(0);
     assert(s.percent == 55 && s.batteries.size() == 2);
+    // One bud unreachable: it stays listed as unknown, so the taskbar can still split the pair.
+    gameBudsReplies = { { { 0x2317, 0xB0 }, { 0xB0, 1, 1, 0x02, 0x03, 0, 55 } } };
+    s = poll(true, false).out.at(0);
+    assert(s.percent == 55 && s.batteries.size() == 2 && level(s, L"Left") == -1 && s.detail == L"L ?, R 55%");
     gameBudsReplies = { { { 0x2317, 0xB0 }, { 0xB0, 1, 1, 0x02, 0x02, 0, 0 } } };
     s = poll(true, false).out.at(0);
     assert(!s.connected && s.percent == -1 && s.batteries.empty());
@@ -135,7 +139,14 @@ void TestGameBuds() {
     // A case that does not say which buds are seated contributes only its own level.
     gameBudsReplies[{ 0x231A, 0xB7 }] = { 0xB7, 46, 47, 90, 1, 1, 0 };
     s = poll(true, true).out.at(0);
-    assert(s.connected && s.percent == -1 && s.batteries.size() == 1 && level(s, L"Case") == 90);
+    assert(s.connected && s.percent == -1 && s.batteries.size() == 3 && level(s, L"Case") == 90);
+    assert(level(s, L"Left") == -1 && level(s, L"Right") == -1);
+
+    // Case plugged in, both buds away from it and from the dongle.
+    gameBudsReplies[{ 0x2317, 0xB0 }] = { 0xB0, 1, 1, 0x02, 0x02, 0, 0 };
+    gameBudsReplies[{ 0x231A, 0xB8 }] = { 0xB8, 0, 0 };
+    s = poll(true, true).out.at(0);
+    assert(s.connected && s.percent == -1 && !s.charging && s.detail == L"L ?, R ?, case 90%");
 
     // Nothing answers: no entry, nothing claimed.
     gameBudsReplies.clear();
