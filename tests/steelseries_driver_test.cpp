@@ -111,6 +111,7 @@ void TestGameBuds() {
     assert(s.connected && s.percent == 33 && !s.charging && s.batteries.size() == 3);
     assert(level(s, L"Left") == 46 && level(s, L"Right") == 33 && level(s, L"Case") == 100);
     assert(s.batteries[0].charging && !s.batteries[1].charging && s.batteries[2].full);
+    assert(s.detail == L"L 46% \x26A1, R 33%, case 100% \x26A1");
 
     // Both docked: the lower docked bud is the headline.
     gameBudsReplies[{ 0x2317, 0xB0 }] = { 0xB0, 1, 1, 0x02, 0x02, 0, 0 };

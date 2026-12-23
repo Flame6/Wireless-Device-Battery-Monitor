@@ -323,7 +323,7 @@ void PollGameBuds(PollContext& ctx, USHORT donglePid, USHORT casePid, const wcha
     s.connected = !s.batteries.empty();
     for (const auto& b : s.batteries) {
         const std::wstring label = b.name == L"Left" ? L"L " : b.name == L"Right" ? L"R " : L"case ";
-        s.detail += (s.detail.empty() ? L"" : L", ") + label + std::to_wstring(b.percent) + L"%";
+        s.detail += (s.detail.empty() ? L"" : L", ") + label + std::to_wstring(b.percent) + L"%" + (b.charging ? L" \x26A1" : L"");
     }
     ctx.Add(s, 0x1038, haveDongle ? donglePid : casePid);
     if (haveCase) ctx.Claim(0x1038, casePid);
